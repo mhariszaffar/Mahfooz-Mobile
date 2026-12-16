@@ -33,7 +33,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <a class="side-brand" href="dashboard.html"><img class="brand-logo" src="img/mahfooz-mark.png" alt="Mahfooz Mobile logo">Mahfooz Mobile</a>
-    <a class="side-item" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item active" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
+    <a class="side-item" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item active" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="trusted-contacts.html"><svg class="ic"><use href="#ic-user"/></svg>Trusted Contacts</a><a class="side-item" href="security.html"><svg class="ic"><use href="#ic-lock"/></svg>Security</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
   </aside>
   <div class="main-col">
     <div class="topbar">
@@ -68,12 +68,24 @@
     <tbody id="cs-timeline"></tbody>
   </table>
 
-  <div style="display:flex; gap:12px; margin-top:18px;">
-    <button type="button" class="btn btn-accent" id="cs-fir-btn" style="flex:1; justify-content:center;"><svg class="ic"><use href="#ic-doc"/></svg>Download FIR Draft</button>
-    <a class="btn btn-ghost" style="flex:1; justify-content:center;" href="case-history.html">View in Case History</a>
+  <div style="display:flex; gap:12px; margin-top:18px; flex-wrap:wrap;">
+    <button type="button" class="btn btn-accent" id="cs-fir-btn" style="flex:1; min-width:200px; justify-content:center;"><svg class="ic"><use href="#ic-doc"/></svg>Download FIR Draft</button>
+    <button type="button" class="btn btn-ghost" id="cs-handoff-btn" style="flex:1; min-width:200px; justify-content:center;"><svg class="ic"><use href="#ic-exchange"/></svg>Carrier + Bank Pack</button>
+    <a class="btn btn-ghost" style="flex:1; min-width:200px; justify-content:center;" href="case-history.html">View in Case History</a>
   </div>
   <div class="notice" style="margin-top:18px; text-align:left;">This report supports a real FIR filing — it is not itself a legally-registered police record. Visit or contact <span id="cs-station">the relevant station</span> to complete official filing, using this reference number.</div>
+
+  <!-- What blocking does and does not do. Victims in the research refused
+       protective actions because they feared losing data or money. -->
+  <div class="notice" style="margin-top:12px; text-align:left; background:var(--accent-soft); color:var(--accent-text);">
+    <strong>Blocking does not wipe your phone, and it is reversible.</strong> Your photos and data are untouched, you keep
+    ownership of the handset, and you can unblock it from My Devices if it is returned. Blocking stops the device
+    connecting to a network — it does <strong>not</strong> freeze your SIM or your bank cards. Those are separate calls.
+  </div>
 </div>
+
+<!-- Tailored procedural guidance + emotional support (rendered by app.js). -->
+<div class="card" id="cs-guidance" style="max-width:660px; margin:18px auto 0 auto; text-align:left; display:none;"></div>
 
     </div>
   </div>
