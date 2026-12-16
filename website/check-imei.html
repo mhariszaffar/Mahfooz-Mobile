@@ -33,12 +33,28 @@
 
 <div class="topnav">
   <a class="brand" href="index.html"><img class="brand-logo" src="img/mahfooz-mark.png" alt="Mahfooz Mobile logo">Mahfooz Mobile</a>
-  <nav class="navlinks"><a href="how-it-works.html">How it works</a><a href="check-imei.html" aria-current="page">Check an IMEI</a><a href="help.html">Help</a></nav>
+  <nav class="navlinks"><a href="how-it-works.html">How it works</a><a href="check-imei.html" aria-current="page">Check an IMEI</a><a href="help.html">Help</a><a href="what-to-expect.html">What to expect</a></nav>
   <div class="navcta"><a class="btn btn-outline" href="register.html">Register</a><a class="btn btn-ghost" href="login.html">Log In</a></div>
 </div>
 <div class="content-narrow">
   <h2>Check an IMEI before you buy</h2>
   <p>Before buying a used phone, check whether its IMEI is reported stolen and blocked. We only show status — never owner details.</p>
+
+  <!-- The buyer-side half of attacking resale value. Stolen phones are worth
+       money only because someone will buy them; a 20-second check removes
+       that demand, and a blocked handset is worthless to the buyer too. -->
+  <div class="card" style="margin-bottom:16px; background:var(--accent-soft); border:1.5px solid #bfe3d0;">
+    <h4 style="font-size:14px; margin-top:0; color:var(--accent-text);">Why this check matters</h4>
+    <p style="font-size:12.5px; color:var(--accent-text); margin-bottom:8px;">Phones are stolen because they can be resold.
+    A blocked handset cannot connect to any network in Pakistan, so if you buy one you have bought a brick — and the
+    person who took it keeps your money.</p>
+    <ol style="font-size:12.5px; color:var(--accent-text); padding-left:20px; margin:0;">
+      <li>Ask the seller to dial <strong>*#06#</strong> in front of you — that shows the handset's real IMEI.</li>
+      <li>Check the IMEI printed on the box and under the battery or SIM tray matches it.</li>
+      <li>Look it up below <strong>before</strong> you hand over any money.</li>
+    </ol>
+  </div>
+
   <form id="checkimei-form">
   <div class="card">
     <div class="field"><label>IMEI (15 digits)</label><input name="imei" required placeholder="Enter the phone's IMEI" maxlength="15" inputmode="numeric"></div>
@@ -71,6 +87,7 @@
         <li><a href="check-imei.html">Check an IMEI</a></li>
         <li><a href="register.html">Register a device</a></li>
         <li><a href="emergency.html">Report a stolen phone</a></li>
+          <li><a href="ussd.html">Report without the internet</a></li>
       </ul>
     </div>
     <div class="footer-col">

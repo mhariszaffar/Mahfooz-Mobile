@@ -42,8 +42,22 @@
       <div id="emergency-id-error" class="notice" style="background:var(--danger-soft); color:var(--danger-text); display:none; margin-bottom:14px;"></div>
       <div class="field"><label>CNIC or Registered Phone Number</label><input name="identifier" required maxlength="15" placeholder="42101-XXXXXXX-X"></div>
       <div class="notice" style="font-size:11px;">Tip: reporting from your <strong>registered phone number</strong> (not CNIC) raises your verification score and gets you blocked faster.</div>
+
+      <!-- Scope + reassurance, shown BEFORE the action. People refuse
+           protective steps when they fear losing data, money or the device. -->
+      <div class="notice" style="margin-top:12px; font-size:11.5px; background:var(--accent-soft); color:var(--accent-text);">
+        <strong>Before you start — what blocking does.</strong> It stops the handset connecting to any network, so it is
+        worth far less to a thief. It does <strong>not</strong> wipe your phone, does not take away your ownership, and
+        can be reversed if the phone comes back. It does <strong>not</strong> freeze your SIM or your bank cards — we will
+        show you how to do those straight afterwards.
+      </div>
+
       <button type="submit" class="btn btn-danger btn-block" style="padding:15px; font-size:15px; margin-top:10px;">Continue</button>
       <div style="text-align:center; margin-top:14px; font-size:12px;"><a href="forgot-pin.html" style="color:var(--accent-text); font-weight:600;">Forgot your Emergency PIN?</a></div>
+      <div style="text-align:center; margin-top:8px; font-size:12px;"><a href="trusted-report.html" style="color:var(--accent-text); font-weight:600;">Reporting for someone else?</a></div>
+      <!-- Low-bandwidth / no-smartphone routes. Deliberately offered here, at
+           the moment of need, rather than buried in Help. -->
+      <div style="text-align:center; margin-top:8px; font-size:12px; color:var(--ink-soft);">No internet at all? Dial <strong>*8080#</strong> &nbsp;(<a href="ussd.html" style="color:var(--accent-text); font-weight:600;">try the simulator</a>)</div>
     </div>
     </form>
 
@@ -62,26 +76,64 @@
         <input name="phone" maxlength="15" inputmode="tel" placeholder="03XX-XXXXXXX">
       </div>
 
-      <div class="field">
-        <label>Emergency PIN</label>
-        <div style="display:flex; gap:9px;">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
-          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric">
+      <!-- Emergency PIN.
+           Six separate boxes are hostile to screen readers and to anyone with
+           low vision or limited dexterity — and a theft victim is already
+           under stress. A single-field alternative is offered and the choice
+           is remembered. The study this design draws on included a low-vision
+           participant who had abandoned their lockscreen entirely because
+           per-character entry was too slow. -->
+      <fieldset id="pin-boxes-group" style="border:none; padding:0; margin:0 0 16px 0;">
+        <legend style="font-size:11.5px; font-weight:700; color:var(--ink-soft); text-transform:uppercase; letter-spacing:0.3px; padding:0; margin-bottom:6px;">Emergency PIN (6 digits)</legend>
+        <div style="display:flex; gap:9px;" role="group" aria-label="Emergency PIN, six digits">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 1 of 6">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 2 of 6">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 3 of 6">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 4 of 6">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 5 of 6">
+          <input class="pin-digit" style="width:50px; text-align:center;" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Emergency PIN digit 6 of 6">
         </div>
+      </fieldset>
+
+      <div class="field" id="pin-single-group" hidden>
+        <label for="pin-single">Emergency PIN (6 digits)</label>
+        <input id="pin-single" name="pinSingle" maxlength="6" inputmode="numeric" autocomplete="off" placeholder="Enter all six digits">
       </div>
+
+      <button type="button" id="pin-mode-toggle" class="btn btn-ghost" style="font-size:12px; padding:7px 12px; margin:-6px 0 16px 0;"
+              aria-controls="pin-boxes-group pin-single-group">Use a single box instead</button>
 
       <div class="field">
         <label>Password</label>
         <input type="password" name="password" maxlength="64" placeholder="Your account password">
       </div>
 
+      <!-- Optional, OFF by default. Freezing a card is the citizen's decision,
+           never implied by reporting a theft, so it must be chosen explicitly. -->
+      <div style="border:1px solid var(--border); border-radius:8px; padding:13px 15px; margin:4px 0 14px 0; background:var(--field-bg);">
+        <label style="display:flex; gap:10px; align-items:flex-start; margin:0; font-weight:400; cursor:pointer;">
+          <input type="checkbox" id="em-freeze-cards" name="freezeCards" style="margin-top:3px; width:16px; height:16px; flex:0 0 auto;">
+          <span>
+            <strong style="font-size:13.5px;">Also freeze my registered bank cards</strong>
+            <span style="display:block; font-size:11.5px; color:var(--ink-soft); margin-top:3px;">
+              Optional. Leave this unticked and your cards are not touched. A frozen card stops payments
+              but does not remove your money, and you can unfreeze it yourself from your dashboard.
+            </span>
+            <span style="display:block; font-size:11px; color:var(--ink-soft); margin-top:5px;">
+              Freezing is recorded by Mahfooz Mobile only &mdash; <strong>still call your bank</strong> to freeze the card with them.
+            </span>
+          </span>
+        </label>
+      </div>
+
       <button type="submit" class="btn btn-danger btn-block" style="padding:16px; font-size:15.5px; margin-top:8px;">Block My Phone Now</button>
       <div class="notice" style="margin-top:14px; font-size:11px;">Demo — Ali PIN: <code>446688</code> / password: <code>password123</code> &nbsp;·&nbsp; Sara PIN: <code>552211</code> / password: <code>passwordS123</code>. The more signals that match (phone number, IMEI, registered SIM), the lower your risk.</div>
       <p style="font-size:11px; text-align:center; margin-top:18px;">Your Emergency PIN is never sent by SMS or email — only you should know it.</p>
+      <div class="notice" style="margin-top:10px; font-size:11px; background:var(--danger-soft); color:var(--danger-text);">
+        <strong>Beware of phishing after a theft.</strong> Mahfooz Mobile will never ask for your Emergency PIN, password
+        or authenticator code by SMS, email or phone call. Thieves commonly send a message claiming the phone has been
+        found, to trick you into signing in and releasing it for resale. Never follow a link in such a message.
+      </div>
     </div>
     </form>
   </div>

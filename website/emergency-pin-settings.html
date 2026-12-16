@@ -48,7 +48,7 @@
   <p style="font-size:12.5px;">Routine changes require full re-authentication — not available via a simple "forgot" link.</p>
   <div id="pin-settings-error" class="notice" style="background:var(--danger-soft); color:var(--danger-text); display:none; margin-bottom:14px;"></div>
   <div class="field"><label>Current Password</label><input type="password" name="password" required maxlength="64"></div>
-  <div class="field"><label>Authenticator Code</label><input name="totp" required maxlength="6" placeholder="6-digit code (any 6 digits for this demo)"></div>
+  <div class="field"><label>Authenticator Code</label><input name="totp" maxlength="6" placeholder="6-digit code from your authenticator app"><div style="font-size:11px; color:var(--ink-soft); margin-top:6px;">If you have not enrolled an authenticator yet, leave this blank — <a href="security.html" style="font-weight:600;">set one up under Security</a>.</div></div>
   <div class="field"><label>New Emergency PIN</label><input type="password" name="newPin" required maxlength="6" placeholder="6 digits, no common patterns"></div>
   <button type="submit" class="btn btn-accent">Update Emergency PIN</button>
 </div>
