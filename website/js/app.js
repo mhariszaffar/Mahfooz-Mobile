@@ -45,6 +45,243 @@
     if (document.getElementById("aud-log-body")) initAuditorPage();
     if (document.getElementById("checkimei-form")) initCheckImeiPage();
     if (document.getElementById("landing-navcta")) initLandingNav();
+    if (document.getElementById("tc-list")) initTrustedContactsPage();
+    if (document.getElementById("tr-identify-form")) initTrustedReportPage();
+    if (document.getElementById("sec-totp-box")) initSecurityPage();
+    if (document.getElementById("kit-download-btn")) initKitButton();
+  }
+
+  // ------------------------------------------------------------------
+  // Emergency Kit download (available wherever #kit-download-btn appears).
+  // Mirrors the "Phone Theft Emergency Kit" artifact released with
+  // Bhardwaj et al. (USENIX Security '25) — victims could not recall their
+  // IMEI under stress, so it is prepared in advance and stored offline.
+  // ------------------------------------------------------------------
+  function initKitButton() {
+    document.getElementById("kit-download-btn").addEventListener("click", function () {
+      S.generateEmergencyKit().then(function (res) {
+        if (!res.ok) { toast(res.error || "Could not generate the kit."); return; }
+        S.downloadDocument(res);
+        toast("Emergency Kit downloaded — print it and store it offline");
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Shared / family device — authorised users who may also report it.
+  // ------------------------------------------------------------------
+  function initSharedUsers(deviceId) {
+    var list = document.getElementById("dd-shared-list");
+    var form = document.getElementById("dd-shared-form");
+    var errorEl = document.getElementById("dd-shared-error");
+    if (!list || !form) return;
+
+    function load() {
+      S.getAuthorisedUsers(deviceId).then(function (r) {
+        var us = (r.ok && r.users) || [];
+        if (!us.length) {
+          list.innerHTML = '<div class="notice">Nobody else is authorised to report this device.</div>';
+          return;
+        }
+        list.innerHTML = '<table class="data-table"><tr><th>Name</th><th>CNIC</th><th>Relationship</th><th>Action</th></tr><tbody>' +
+          us.map(function (u) {
+            return "<tr><td>" + esc(u.name) + "</td><td>" + esc(u.cnic || "—") + "</td><td>" +
+              esc(u.relationship || "—") + '</td><td><a href="#" class="dd-shared-remove" data-id="' + esc(u.id) + '">Remove</a></td></tr>';
+          }).join("") + "</tbody></table>";
+        Array.prototype.forEach.call(list.querySelectorAll(".dd-shared-remove"), function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            S.removeAuthorisedUser(a.getAttribute("data-id")).then(function () { toast("Access removed"); load(); });
+          });
+        });
+      });
+    }
+    load();
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      hideError(errorEl);
+      S.authoriseDeviceUser(deviceId, form.identifier.value.trim(), form.relationship.value.trim()).then(function (r) {
+        if (!r.ok) { showError(errorEl, r.error); return; }
+        form.reset(); toast("Authorised — they can now report this device"); load();
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Trusted contacts — people who may report a theft on your behalf.
+  // ------------------------------------------------------------------
+  function initTrustedContactsPage() {
+    var list = document.getElementById("tc-list");
+    var form = document.getElementById("tc-form");
+    var errorEl = document.getElementById("tc-error");
+
+    function load() {
+      S.getTrustedContacts().then(function (r) {
+        var cs = (r.ok && r.contacts) || [];
+        if (!cs.length) {
+          list.innerHTML = '<div class="notice">No trusted contacts yet. If your phone is stolen and you have no other ' +
+            "device to hand, a nominated contact can file the report for you.</div>";
+          return;
+        }
+        list.innerHTML = '<table class="data-table"><tr><th>Name</th><th>Relationship</th><th>Phone</th><th>Action</th></tr><tbody>' +
+          cs.map(function (c) {
+            return "<tr><td>" + esc(c.name) + "</td><td>" + esc(c.relationship || "—") + "</td><td>" + esc(c.phone) +
+              '</td><td><a href="#" class="tc-remove" data-id="' + esc(c.id) + '">Remove</a></td></tr>';
+          }).join("") + "</tbody></table>";
+        Array.prototype.forEach.call(list.querySelectorAll(".tc-remove"), function (a) {
+          a.addEventListener("click", function (e) {
+            e.preventDefault();
+            S.removeTrustedContact(a.getAttribute("data-id")).then(function () { toast("Trusted contact removed"); load(); });
+          });
+        });
+      });
+    }
+    load();
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      hideError(errorEl);
+      S.addTrustedContact(form.name.value.trim(), form.phone.value.trim(), form.relationship.value.trim()).then(function (r) {
+        if (!r.ok) { showError(errorEl, r.error); return; }
+        form.reset(); toast("Trusted contact added"); load();
+      });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Report on someone else's behalf (trusted contact flow).
+  // Never auto-blocks: always held for a manual ownership check.
+  // ------------------------------------------------------------------
+  function initTrustedReportPage() {
+    var idForm = document.getElementById("tr-identify-form");
+    var repForm = document.getElementById("tr-report-form");
+    var idErr = document.getElementById("tr-id-error");
+    var repErr = document.getElementById("tr-error");
+    var ownerLine = document.getElementById("tr-owner-line");
+    var devList = document.getElementById("tr-device-list");
+    var identifier = null, contactPhone = null;
+
+    idForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      hideError(idErr);
+      var id = idForm.identifier.value.trim();
+      var phone = idForm.contactPhone.value.trim();
+      S.getTrustedReportDevices(id, phone).then(function (r) {
+        if (!r.ok) { showError(idErr, r.error); return; }
+        identifier = id; contactPhone = phone;
+        ownerLine.innerHTML = "Reporting for <strong>" + esc(r.owner.name) + "</strong>, who listed you (" +
+          esc(r.contact.name) + ") as a trusted contact.";
+        if (!r.devices.length) {
+          devList.innerHTML = '<div class="notice">No linked devices are available to report on this account.</div>';
+        } else {
+          devList.innerHTML = r.devices.map(function (d, i) {
+            return '<label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1.3px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer;">' +
+              '<input type="radio" name="deviceId" value="' + esc(d.id) + '"' + (i === 0 ? " checked" : "") + ">" +
+              '<span style="flex:1;"><span style="font-weight:700;">' + esc(d.nickname) + "</span> — " + esc(d.model) +
+              '<span style="display:block; font-size:11px; color:var(--ink-soft);">IMEI ' + esc(d.maskedImei) + "</span></span></label>";
+          }).join("");
+        }
+        idForm.hidden = true; repForm.hidden = false;
+      });
+    });
+
+    repForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+      hideError(repErr);
+      var sel = repForm.querySelector('input[name="deviceId"]:checked');
+      if (!sel) { showError(repErr, "Select which device was stolen."); return; }
+      S.reportTheftAsTrustedContact(identifier, contactPhone, sel.value, repForm.note ? repForm.note.value.trim() : "")
+        .then(function (r) {
+          if (!r.ok) { showError(repErr, r.error); return; }
+          toast("Report filed — held for manual ownership check");
+          goTo("case-status.html?ref=" + encodeURIComponent(r.caseObj.ref));
+        });
+    });
+  }
+
+  // ------------------------------------------------------------------
+  // Security page — real TOTP enrolment + active session management.
+  // ------------------------------------------------------------------
+  function initSecurityPage() {
+    var box = document.getElementById("sec-totp-box");
+    var sessBox = document.getElementById("sec-sessions");
+    var pendingSecret = false;
+
+    function renderTotp() {
+      S.getTotpStatus().then(function (r) {
+        if (!r.ok) { box.innerHTML = '<div class="notice">Sign in to manage two-factor authentication.</div>'; return; }
+        if (r.enrolled) {
+          box.innerHTML = '<div class="notice" style="background:var(--accent-soft); color:var(--accent-text);">' +
+            "<strong>Authenticator enabled.</strong> Step-up actions (unblocking a device, changing your Emergency PIN) " +
+            "now require a real code from your authenticator app.</div>" +
+            '<button class="btn btn-ghost" id="sec-totp-disable" style="margin-top:12px;">Disable authenticator</button>';
+          document.getElementById("sec-totp-disable").addEventListener("click", function () {
+            var pw = window.prompt("Confirm your password to disable two-factor authentication:");
+            if (pw === null) return;
+            var code = window.prompt("Enter a current 6-digit code from your authenticator app:");
+            if (code === null) return;
+            S.disableTotp(pw, code).then(function (res) {
+              toast(res.ok ? "Authenticator disabled" : res.error);
+              if (res.ok) renderTotp();
+            });
+          });
+        } else {
+          box.innerHTML = '<div class="notice" style="background:#fff4e0; color:#8a5a00;">' +
+            "<strong>Authenticator not enrolled.</strong> Step-up actions currently verify your password only. " +
+            "Enrol an authenticator app to add a second factor that does not depend on your phone number.</div>" +
+            '<button class="btn btn-accent" id="sec-totp-begin" style="margin-top:12px;">Set up authenticator</button>';
+          document.getElementById("sec-totp-begin").addEventListener("click", beginEnrol);
+        }
+      });
+    }
+
+    function beginEnrol() {
+      if (pendingSecret) return;
+      pendingSecret = true;
+      S.beginTotpEnrolment().then(function (r) {
+        if (!r.ok) { toast(r.error); pendingSecret = false; return; }
+        box.innerHTML =
+          '<div class="notice">Add this secret to Google Authenticator, Authy or any RFC 6238 app, then enter a code to confirm.</div>' +
+          '<div style="background:var(--field-bg); border:1px dashed var(--accent); border-radius:7px; padding:14px 16px; margin:12px 0;">' +
+          '<div style="font-size:10.5px; color:var(--ink-soft); text-transform:uppercase;">Setup key</div>' +
+          '<div style="font-family:Consolas,monospace; font-size:15px; font-weight:700; word-break:break-all; color:var(--accent-text);">' + esc(r.secret) + "</div></div>" +
+          '<div class="field"><label>6-digit code from your app</label><input id="sec-totp-code" maxlength="6" inputmode="numeric" placeholder="000000"></div>' +
+          '<button class="btn btn-accent" id="sec-totp-confirm">Confirm and enable</button>';
+        document.getElementById("sec-totp-confirm").addEventListener("click", function () {
+          var code = document.getElementById("sec-totp-code").value.trim();
+          S.confirmTotpEnrolment(code).then(function (res) {
+            pendingSecret = false;
+            if (!res.ok) { toast(res.error); return; }
+            toast("Authenticator enabled");
+            renderTotp();
+          });
+        });
+      });
+    }
+
+    function renderSessions() {
+      if (!sessBox) return;
+      S.getSessions().then(function (r) {
+        var ss = (r.ok && r.sessions) || [];
+        if (!ss.length) { sessBox.innerHTML = '<div class="notice">No active sessions.</div>'; return; }
+        sessBox.innerHTML = '<table class="data-table"><tr><th>Device</th><th>Signed in</th><th>Expires</th><th></th></tr><tbody>' +
+          ss.map(function (s) {
+            return "<tr><td>" + esc(s.userAgent) + "</td><td>" + esc(fmtDate(s.createdAt)) + "</td><td>" +
+              esc(fmtDate(s.expiresAt)) + "</td><td>" + (s.current ? '<span class="badge badge-active">This device</span>' : "") + "</td></tr>";
+          }).join("") + "</tbody></table>" +
+          '<button class="btn btn-ghost" id="sec-revoke" style="margin-top:12px;">Sign out everywhere else</button>';
+        document.getElementById("sec-revoke").addEventListener("click", function () {
+          S.revokeOtherSessions().then(function (res) {
+            toast(res.ok ? "Signed out of " + res.revoked + " other session(s)" : "Could not revoke sessions");
+            renderSessions();
+          });
+        });
+      });
+    }
+
+    renderTotp();
+    renderSessions();
   }
 
   // ------------------------------------------------------------------
@@ -341,8 +578,11 @@
             return '<label style="display:flex; align-items:center; gap:10px; padding:10px 12px; border:1.3px solid var(--border); border-radius:8px; margin-bottom:8px; cursor:pointer;">' +
               '<input type="radio" name="deviceId" value="' + d.id + '"' + (i === 0 ? " checked" : "") + '>' +
               '<span style="flex:1;"><span style="font-weight:700;">' + esc(d.nickname) + "</span> — " + esc(d.model) +
-              '<span style="display:block; font-size:11px; color:var(--ink-soft);">IMEI ' + esc(d.maskedImei) + " · " + esc(d.status === "retired" ? "previously linked" : "active") + "</span></span>" +
-              badgeFor(d.status) + "</label>";
+              (d.shared ? ' <span class="badge" style="background:#fff4e0; color:#8a5a00;">Shared with you</span>' : "") +
+              '<span style="display:block; font-size:11px; color:var(--ink-soft);">IMEI ' + esc(d.maskedImei) + " · " +
+              esc(d.status === "retired" ? "previously linked" : "active") +
+              (d.shared ? " · registered to someone else — your report will be checked by an agent" : "") +
+              "</span></span>" + badgeFor(d.status) + "</label>";
           }).join("");
         }
         identifyForm.hidden = true;
@@ -350,18 +590,70 @@
       });
     });
 
+    // PIN entry mode. Six separate boxes are hard to use with a screen
+    // reader, with low vision, or with limited dexterity. Offer one field
+    // instead and remember the choice across visits.
+    var MODE_KEY = "mahfoozmobile_pin_mode";
+    var boxesGroup = document.getElementById("pin-boxes-group");
+    var singleGroup = document.getElementById("pin-single-group");
+    var modeToggle = document.getElementById("pin-mode-toggle");
+
+    function applyPinMode(mode) {
+      var single = mode === "single";
+      if (boxesGroup) boxesGroup.hidden = single;
+      if (singleGroup) singleGroup.hidden = !single;
+      if (modeToggle) {
+        modeToggle.textContent = single ? "Use six separate boxes instead" : "Use a single box instead";
+        modeToggle.setAttribute("aria-pressed", single ? "true" : "false");
+      }
+    }
+    if (modeToggle) {
+      var saved = "boxes";
+      try { saved = localStorage.getItem(MODE_KEY) || "boxes"; } catch (e) {}
+      applyPinMode(saved);
+      modeToggle.addEventListener("click", function () {
+        var next = (singleGroup && singleGroup.hidden) ? "single" : "boxes";
+        try { localStorage.setItem(MODE_KEY, next); } catch (e) {}
+        applyPinMode(next);
+        var focusTarget = next === "single"
+          ? document.getElementById("pin-single")
+          : form.querySelector(".pin-digit");
+        if (focusTarget) focusTarget.focus();
+      });
+    }
+
+    function readPin() {
+      if (singleGroup && !singleGroup.hidden) {
+        var one = document.getElementById("pin-single");
+        return one ? one.value.replace(/\D/g, "") : "";
+      }
+      return Array.prototype.map.call(form.querySelectorAll(".pin-digit"), function (i) { return i.value; }).join("");
+    }
+
     // Step 2: run the risk-based report.
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       hideError(errorEl);
       var selected = form.querySelector('input[name="deviceId"]:checked');
       if (!selected) { showError(errorEl, "Select which device was stolen."); return; }
-      var pinDigits = Array.prototype.map.call(form.querySelectorAll(".pin-digit"), function (i) { return i.value; }).join("");
+      var pinDigits = readPin();
+      if (pinDigits.length !== 6) { showError(errorEl, "Enter all six digits of your Emergency PIN."); return; }
       var phone = form.phone ? form.phone.value.trim() : "";
       var password = form.password ? form.password.value : "";
-      S.reportTheft(currentIdentifier, pinDigits, selected.value, phone, password).then(function (res) {
+      var freezeEl = document.getElementById("em-freeze-cards");
+      var freeze = !!(freezeEl && freezeEl.checked);
+      S.reportTheft(currentIdentifier, pinDigits, selected.value, phone, password, freeze).then(function (res) {
         if (!res.ok) { showError(errorEl, res.error); return; }
-        toast(res.blocked ? "Temporary block placed — " + res.risk.level.toUpperCase() + " risk" : "Report held for manual review — " + res.risk.level.toUpperCase() + " risk");
+        var msg = res.blocked
+          ? "Temporary block placed — " + res.risk.level.toUpperCase() + " risk"
+          : "Report held for manual review — " + res.risk.level.toUpperCase() + " risk";
+        if (res.cardsFrozen && res.cardsFrozen.length) {
+          msg += " · " + res.cardsFrozen.length + " bank card(s) frozen";
+        } else if (res.cardFreezeRequested) {
+          // Asked for, but the evidence was too weak to act on anything.
+          msg += " · cards NOT frozen (report held for review)";
+        }
+        toast(msg);
         goTo("case-status.html?ref=" + encodeURIComponent(res.caseObj.ref));
       });
     });
@@ -391,8 +683,25 @@
       });
     }
 
+    // Carrier + bank handoff pack (recommendation #13 — multi-stakeholder
+    // coordination; blocking the handset is only one of three actions).
+    var handoffBtn = document.getElementById("cs-handoff-btn");
+    if (handoffBtn) {
+      handoffBtn.addEventListener("click", function () {
+        if (!currentRef) return;
+        S.generateHandoffPack(currentRef).then(function (res) {
+          if (!res.ok) { toast(res.error); return; }
+          S.downloadDocument(res);
+          toast("Carrier + bank handoff pack downloaded");
+        });
+      });
+    }
+
     if (ref) {
-      S.getCase(ref).then(function (r) { render(r.ok ? r.caseObj : null, r.ok ? r.device : null); });
+      S.getCase(ref).then(function (r) {
+        render(r.ok ? r.caseObj : null, r.ok ? r.device : null);
+        renderGuidance(r.ok ? r.guidance : null);
+      });
     } else {
       // No ref: fall back to the current user's most recent case.
       S.ensureDb().then(function (db) {
@@ -402,7 +711,38 @@
         currentRef = caseObj.ref;
         var device = (db.devices || []).find(function (d) { return String(d.id) === String(caseObj.deviceId); });
         render(caseObj, device);
+        // Guidance is generated server-side, so fetch it for this reference.
+        S.getCase(caseObj.ref).then(function (r) { renderGuidance(r.ok ? r.guidance : null); });
       });
+    }
+
+    // ---- "What to do next" -------------------------------------------------
+    // Bhardwaj et al. found victims were overwhelmed by having to reach
+    // several stakeholders separately, and that the advice they received was
+    // "too generic". This renders the tailored, ordered checklist instead.
+    function renderGuidance(steps) {
+      var wrap = document.getElementById("cs-guidance");
+      if (!wrap || !steps || !steps.length) return;
+      var tones = {
+        urgent:  { bg: "var(--danger-soft)",  bd: "#f0c6c2", ink: "var(--danger-text)", icon: "#ic-alert" },
+        warn:    { bg: "#fff4e0",             bd: "#f0d9a8", ink: "#8a5a00",            icon: "#ic-alert" },
+        do:      { bg: "var(--surface)",      bd: "#e1e6eb", ink: "var(--ink)",         icon: "#ic-check" },
+        info:    { bg: "var(--field-bg)",     bd: "#e1e6eb", ink: "var(--ink-soft)",    icon: "#ic-eye"   },
+        support: { bg: "var(--accent-soft)",  bd: "#bfe3d0", ink: "var(--accent-text)", icon: "#ic-shield" },
+      };
+      wrap.innerHTML =
+        '<h3 style="font-size:16px; margin:0 0 4px;">What to do next</h3>' +
+        '<p style="font-size:12.5px; color:var(--ink-soft); margin:0 0 14px;">Blocking the handset is one step of several. ' +
+        'The order does not matter — only that each one gets done.</p>' +
+        steps.map(function (s, i) {
+          var t = tones[s.tone] || tones.do;
+          return '<div style="display:flex; gap:12px; align-items:flex-start; background:' + t.bg +
+            "; border:1.3px solid " + t.bd + '; border-radius:8px; padding:12px 14px; margin-bottom:9px;">' +
+            '<svg class="ic" style="width:17px;height:17px;flex-shrink:0;margin-top:2px;color:' + t.ink + ';"><use href="' + t.icon + '"/></svg>' +
+            '<div><div style="font-weight:700; font-size:13px; color:' + t.ink + ';">' + (i + 1) + ". " + esc(s.title) + "</div>" +
+            '<div style="font-size:12.5px; color:var(--ink-soft); margin-top:3px; line-height:1.6;">' + esc(s.body) + "</div></div></div>";
+        }).join("");
+      wrap.style.display = "block";
     }
 
     function render(caseObj, device) {
@@ -483,6 +823,7 @@
     S.ensureDb().then(function (db) {
       var device = db.devices.find(function (d) { return String(d.id) === String(id); }) || db.devices[0];
       if (!device) { document.getElementById("dd-name").textContent = "Device not found"; return; }
+      initSharedUsers(device.id);
       document.getElementById("dd-name").textContent = device.nickname + " — " + device.model;
       document.getElementById("dd-breadcrumb-name").textContent = device.nickname;
       document.getElementById("dd-meta").textContent = "IMEI " + S.maskIMEI(device.imei) + " · Registered " + fmtDate(device.registeredAt);
@@ -557,12 +898,6 @@
       document.getElementById("as-name").value = acc.name;
       document.getElementById("as-cnic").value = S.maskCNIC(acc.cnic);
       document.getElementById("as-phone").value = acc.phone;
-    });
-    var regenBtn = document.getElementById("as-regen-code");
-    if (regenBtn) regenBtn.addEventListener("click", function () {
-      S.appendAuditLog("Current user", "PHYSICAL_CODE_REGENERATED", "—").then(function () {
-        toast("New physical recovery code generated (demo — not actually printable here)");
-      });
     });
     var revokeBtn = document.getElementById("as-revoke-session");
     if (revokeBtn) revokeBtn.addEventListener("click", function () {

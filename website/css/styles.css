@@ -7,7 +7,7 @@
 :root{
   --bg:#f4f6f8;
   --surface:#ffffff;
-  --field-bg:#117eeb;
+  --field-bg:#fafbfc;
 
   --ink:#16314f;
   --ink-soft:#5b6b7a;
@@ -328,9 +328,50 @@ hr.div{border:none; border-top:1px solid var(--border); margin:20px 0;}
 .footer-bottom{border-top:1px solid rgba(255,255,255,0.1); padding:18px 0; max-width:1200px; margin:0 auto; display:flex; justify-content:space-between; font-size:11.5px; color:#7489a0;}
 
 @media (max-width: 900px){
-  .app-shell{flex-direction:column;}
-  .sidebar{width:100%; display:flex; overflow-x:auto; padding:10px;}
-  .content{padding:20px;}
+  /* --- app shell: sidebar becomes a horizontal strip --- */
+  .app-shell{flex-direction:column; min-width:0;}
+  .main-col{width:100%; min-width:0;}
+  .sidebar{
+    width:100%; display:flex; flex-wrap:nowrap; overflow-x:auto; padding:8px 10px;
+    border-right:none; border-bottom:var(--side-border);
+    -webkit-overflow-scrolling:touch; scrollbar-width:thin;
+  }
+  .side-brand{display:none;}
+  .side-item{
+    flex:0 0 auto; white-space:nowrap; padding:9px 14px; border-radius:7px;
+    border-right:none; border-bottom:2px solid transparent;
+  }
+  .side-item.active{border-right:none; border-bottom:2px solid var(--accent);}
+
+  /* --- top bar: wrap instead of pushing the page wide --- */
+  .topbar{
+    height:auto; min-height:60px; padding:12px 16px;
+    flex-wrap:wrap; gap:8px 12px; align-items:center;
+  }
+  .topbar h2{font-size:16px; min-width:0; overflow-wrap:anywhere;}
+  .user-chip{min-width:0; flex-wrap:wrap; gap:8px; font-size:12px;}
+  .user-chip .btn{flex:0 0 auto;}
+  .content{padding:18px 16px; min-width:0;}
+  .content-narrow{padding:28px 16px;}
+
+  /* --- tables scroll inside their own card, they do not widen the page --- */
+  :has(> table.data-table){overflow-x:auto;}
+  table.data-table{min-width:520px;}
+  table.data-table th:first-child,
+  table.data-table td:first-child{white-space:nowrap;}
+
+  /* --- inline flex rows inside page content must wrap, not squeeze --- */
+  .content div[style*="display:flex"]{flex-wrap:wrap;}
+  .content div[style*="display:flex"] > .card{min-width:150px;}
+  .content input, .content select, .content textarea{max-width:100%;}
+
+  /* --- fixed-width auth / standalone cards must not force a wide page --- */
+  div[style*="width:560px"]{max-width:100%;}
+
+  /* --- a block-level banner badge may wrap; badges inside tables stay on one line --- */
+  div.badge{white-space:normal; width:auto; max-width:100%; display:block;}
+
+  /* --- public top navigation --- */
   .nav-toggle{display:flex;}
   .navlinks, .navcta{display:none;}
   .topnav{flex-wrap:wrap; height:auto; min-height:76px; padding-top:18px; padding-bottom:18px;}
@@ -343,11 +384,47 @@ hr.div{border:none; border-top:1px solid var(--border); margin:20px 0;}
   }
   .topnav.nav-open .navcta{border-top:none; margin-top:4px; padding-top:0;}
   .topnav.nav-open .navcta .btn{width:100%; justify-content:center;}
+
+  /* --- landing page bands --- */
   .hero, .lp-section, .problem-band, .trust-band, .cta-band, .site-footer{padding-left:24px; padding-right:24px;}
   .feature-grid{grid-template-columns:1fr;}
   .problem-stats, .trust-grid, .footer-grid{flex-direction:column;}
   .how-row{flex-direction:column; padding-left:24px; padding-right:24px;}
+  .footer-bottom{flex-direction:column; gap:8px; text-align:center;}
+  .section-head{flex-wrap:wrap; gap:8px;}
 }
+
+/* ---------- Phones (<=600px) ---------- */
+@media (max-width: 600px){
+  .hero{padding-top:48px;}
+  .hero h1{font-size:31px; line-height:1.2;}
+  .hero .lead{font-size:15.5px; margin-bottom:26px;}
+  .hero-cta-row{flex-direction:column; align-items:stretch; gap:10px; margin-bottom:32px;}
+  .hero-cta-row .btn{width:100%; justify-content:center; padding:13px 18px;}
+
+  /* emergency call-out: stack, full-width action */
+  .emergency-box{width:100%; align-self:stretch; flex-direction:column; align-items:stretch; gap:14px; padding:18px; margin-bottom:32px;}
+  .emergency-box .btn{width:100%; justify-content:center;}
+
+  /* trust statistics: 3 columns no longer fit side by side */
+  .stat-row{
+    flex-wrap:wrap; gap:16px 12px; padding:0 8px 32px 8px;
+    width:100%; align-self:stretch;
+  }
+  .stat-row .stat{flex:1 1 90px; min-width:0;}
+  .stat-row .stat b{font-size:23px; white-space:nowrap;}
+  .stat-row .stat > span{font-size:11.5px;}
+
+  .brand{font-size:18px; gap:9px;}
+  .topnav{padding-left:18px; padding-right:18px;}
+  .lp-section, .problem-band, .trust-band, .cta-band, .site-footer{padding-left:18px; padding-right:18px;}
+  .hero{padding-left:18px; padding-right:18px;}
+  .content{padding:16px 14px;}
+  .topbar{padding:10px 14px;}
+  table.data-table{font-size:12.5px; min-width:480px;}
+  table.data-table th, table.data-table td{padding:10px;}
+}
+
 
 /* ---------- Accessibility ---------- */
 .skip-link{
