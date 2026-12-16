@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "Mahfooz Mobile",
+    "slug": "mahfooz-mobile",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "mahfooz",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "splash": { "resizeMode": "contain", "backgroundColor": "#0B1F33" },
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "pk.giki.mahfooz.mobile",
+      "infoPlist": {
+        "NSFaceIDUsageDescription": "Mahfooz uses Face ID to unlock your device list and case history."
+      }
+    },
+    "android": {
+      "package": "pk.giki.mahfooz.mobile",
+      "adaptiveIcon": { "backgroundColor": "#0B1F33" },
+      "permissions": ["USE_BIOMETRIC", "USE_FINGERPRINT"]
+    },
+    "plugins": ["expo-secure-store", "expo-local-authentication"],
+    "extra": {
+      "defaultApiBase": "http://10.0.2.2:3000"
+    }
+  }
+}
