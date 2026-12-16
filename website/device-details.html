@@ -33,7 +33,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <a class="side-brand" href="dashboard.html"><img class="brand-logo" src="img/mahfooz-mark.png" alt="Mahfooz Mobile logo">Mahfooz Mobile</a>
-    <a class="side-item" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item active" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
+    <a class="side-item" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item active" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="trusted-contacts.html"><svg class="ic"><use href="#ic-user"/></svg>Trusted Contacts</a><a class="side-item" href="security.html"><svg class="ic"><use href="#ic-lock"/></svg>Security</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
   </aside>
   <div class="main-col">
     <div class="topbar">
@@ -54,6 +54,32 @@
   <hr class="div">
   <div style="display:flex; gap:12px;" id="dd-actions"></div>
 </div>
+<!-- Shared / family device. A handset is routinely shared in a household, and
+     the person carrying it when it is snatched is often not the person it is
+     registered to. Without this they would have no way to report it. -->
+<div class="card" style="margin-bottom:16px;">
+  <h4 style="font-size:14px; margin-top:0;">Shared with</h4>
+  <p style="font-size:12.5px; color:var(--ink-soft);">If someone else in your household uses this phone, authorise them
+  here so they can report it stolen while it is with them. They report using <strong>their own</strong> Emergency PIN and
+  password — never yours.</p>
+
+  <div class="notice" style="background:var(--accent-soft); color:var(--accent-text); margin-bottom:14px; font-size:11.5px;">
+    A report from an authorised user <strong>does block the phone</strong>, but it is always capped at medium risk and sent
+    to a support agent for verification — it can never be auto-approved. You are notified immediately either way.
+    You can remove someone at any time.
+  </div>
+
+  <div id="dd-shared-list" style="margin-bottom:16px;"><div class="notice">Loading…</div></div>
+
+  <form id="dd-shared-form">
+    <div id="dd-shared-error" class="notice" style="background:var(--danger-soft); color:var(--danger-text); display:none; margin-bottom:12px;"></div>
+    <div class="field"><label>Their CNIC or registered phone number</label><input name="identifier" required maxlength="15" placeholder="42101-XXXXXXX-X"></div>
+    <div class="field"><label>Relationship (optional)</label><input name="relationship" maxlength="40" placeholder="e.g. son, wife, brother"></div>
+    <button type="submit" class="btn btn-accent">Authorise this person</button>
+  </form>
+  <div class="notice" style="margin-top:14px; font-size:11.5px;">They must already have a Mahfooz Mobile account. Maximum two additional users per device.</div>
+</div>
+
 <div class="card">
   <h4 style="font-size:14px;">Device History</h4>
   <table class="data-table">

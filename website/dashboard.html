@@ -33,7 +33,7 @@
 <div class="app-shell">
   <aside class="sidebar">
     <a class="side-brand" href="dashboard.html"><img class="brand-logo" src="img/mahfooz-mark.png" alt="Mahfooz Mobile logo">Mahfooz Mobile</a>
-    <a class="side-item active" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
+    <a class="side-item active" href="dashboard.html"><svg class="ic"><use href="#ic-dash"/></svg>Dashboard</a><a class="side-item" href="my-devices.html"><svg class="ic"><use href="#ic-devices"/></svg>My Devices</a><a class="side-item" href="case-history.html"><svg class="ic"><use href="#ic-history"/></svg>Case History</a><a class="side-item" href="notifications.html"><svg class="ic"><use href="#ic-bell"/></svg>Notifications</a><a class="side-item" href="emergency-pin-settings.html"><svg class="ic"><use href="#ic-pin"/></svg>Emergency PIN</a><a class="side-item" href="trusted-contacts.html"><svg class="ic"><use href="#ic-user"/></svg>Trusted Contacts</a><a class="side-item" href="security.html"><svg class="ic"><use href="#ic-lock"/></svg>Security</a><a class="side-item" href="account-settings.html"><svg class="ic"><use href="#ic-settings"/></svg>Account Settings</a>
   </aside>
   <div class="main-col">
     <div class="topbar">
@@ -41,7 +41,20 @@
       <div class="user-chip"><div class="avatar">AF</div>Ali Farooq</div>
     </div>
     <div class="content">
-      
+
+<!-- Preparedness prompt. Victims are overwhelmingly unprepared, and the
+     single most useful thing they can do in advance costs one click. -->
+<div class="card" style="margin-bottom:22px; display:flex; gap:16px; align-items:center; flex-wrap:wrap; background:var(--accent-soft); border:1.5px solid #bfe3d0;">
+  <svg class="ic" style="width:26px; height:26px; color:var(--accent-text); flex-shrink:0;"><use href="#ic-shield"/></svg>
+  <div style="flex:1; min-width:240px;">
+    <div style="font-weight:700; font-size:14px; color:var(--accent-text);">Prepare before anything happens</div>
+    <div style="font-size:12.5px; color:var(--accent-text);">Download your Emergency Kit — your IMEIs and the steps to
+    follow, on one printable page. Keep it where you can reach it <em>without</em> your phone. Then nominate a
+    <a href="trusted-contacts.html" style="font-weight:600;">trusted contact</a> who can report for you.</div>
+  </div>
+  <button type="button" class="btn btn-accent" id="kit-download-btn"><svg class="ic"><use href="#ic-doc"/></svg>Download Emergency Kit</button>
+</div>
+
 <div class="card" style="display:flex; gap:16px; padding:0; background:none; border:none; box-shadow:none; margin-bottom:22px;">
   <div class="card" style="flex:1;"><div style="font-size:11px; color:var(--ink-soft);">Registered Devices</div><div id="dash-stat-devices" style="font-family:var(--font-head); font-size:25px; font-weight:700;">—</div></div>
   <div class="card" style="flex:1;"><div style="font-size:11px; color:var(--ink-soft);">Active Reports</div><div id="dash-stat-reports" style="font-family:var(--font-head); font-size:25px; font-weight:700;">—</div></div>
